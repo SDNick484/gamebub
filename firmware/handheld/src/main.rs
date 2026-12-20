@@ -23,6 +23,8 @@ mod led;
 mod power;
 pub mod ui;
 mod util;
+#[cfg(feature = "wifi-spike")]
+mod wifi_spike;
 mod worker;
 
 enum StartupAction {
@@ -47,6 +49,10 @@ fn init() -> anyhow::Result<&'static mut UI> {
 
     let peripherals = esp_idf_svc::hal::peripherals::Peripherals::take()?;
     let board = device::board::Board::new(peripherals);
+    #[cfg(feature = "wifi-spike")]
+    let mut board = board;
+    #[cfg(feature = "wifi-spike")]
+    let spike_modem = board.modem.take();
     Device::confirm_power_on(&board);
     crash_handler::setup();
 
@@ -56,6 +62,8 @@ fn init() -> anyhow::Result<&'static mut UI> {
 
     log::info!("Hardware version: {}", hwinfo::get_hardware_version());
     log::info!("Serial: {}", hwinfo::get_serial_number());
+    #[cfg(feature = "wifi-spike")]
+    wifi_spike::log_system_info();
 
     // Check that the firmware is compatible with the listed revision.
     cfg_if::cfg_if! {
@@ -112,6 +120,8 @@ fn init() -> anyhow::Result<&'static mut UI> {
     if let StartupAction::MainMenu = get_startup_action() {
         led::LedController::set_behavior(led::LedBehavior::OFF);
     }
+    #[cfg(feature = "wifi-spike")]
+    wifi_spike::start(spike_modem);
     Ok(ui)
 }
 
