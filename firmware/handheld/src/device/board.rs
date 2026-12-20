@@ -150,6 +150,9 @@ pub struct Board {
     pub spi2: esp_idf_svc::hal::spi::SPI2,
     #[cfg(any(feature = "rev2", feature = "rev4"))]
     pub spi3: esp_idf_svc::hal::spi::SPI3,
+    /// Radio peripheral, taken by the Wi-Fi heap spike.
+    #[cfg(feature = "wifi-spike")]
+    pub modem: Option<esp_idf_svc::hal::modem::Modem>,
 }
 
 impl Board {
@@ -339,6 +342,8 @@ impl Board {
             spi2: peripherals.spi2,
             #[cfg(any(feature = "rev2", feature = "rev4"))]
             spi3: peripherals.spi3,
+            #[cfg(feature = "wifi-spike")]
+            modem: Some(peripherals.modem),
         }
     }
 }

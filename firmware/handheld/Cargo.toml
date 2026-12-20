@@ -35,6 +35,9 @@ has_max17048 = []
 has_bq27427 = []
 has_ili9806e = []
 
+# THROWAWAY SPIKE: Wi-Fi/TLS heap measurements. See docs/spike-wifi-heap.md.
+wifi-spike = []
+
 pio = ["esp-idf-svc/pio"]
 std = [
     "alloc",
