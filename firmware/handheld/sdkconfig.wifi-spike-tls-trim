@@ -1,0 +1,18 @@
+# THROWAWAY SPIKE: mbedTLS trimmed for RAM. See docs/spike-wifi-heap.md.
+#
+# Applied on top of sdkconfig.defaults with:
+#   ESP_IDF_SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.wifi-spike-tls-trim"
+
+# Allocate the TLS record buffers only while a record is being sent or
+# received, instead of holding IN + OUT buffers for the life of the session.
+CONFIG_MBEDTLS_DYNAMIC_BUFFER=y
+# Free the CA chain and key material once the handshake is done.
+CONFIG_MBEDTLS_DYNAMIC_FREE_CONFIG_DATA=y
+CONFIG_MBEDTLS_DYNAMIC_FREE_CA_CERT=y
+
+# Asymmetric record sizes. IN stays at the TLS maximum: a server that does not
+# negotiate max_fragment_length may send 16 KB records, and a smaller buffer
+# would fail on those. Requests are small, so OUT is cut from the 4096 default.
+CONFIG_MBEDTLS_ASYMMETRIC_CONTENT_LEN=y
+CONFIG_MBEDTLS_SSL_IN_CONTENT_LEN=16384
+CONFIG_MBEDTLS_SSL_OUT_CONTENT_LEN=2048
